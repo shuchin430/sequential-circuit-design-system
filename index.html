@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sequential Circuit Design System (1140532 許舒芹)</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2' fill='%230b4778'/%3E%3Cpath d='M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4' stroke='%230b4778' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9 9h6v6H9z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css?v=20260626-0248">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="titlebar">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+            <path d="M9 9h6v6H9z"></path>
+          </svg>
+          <h1>Sequential Circuit Design System (1140532 許舒芹)</h1>
+        </div>
+        <div class="window-actions" aria-label="Window controls">
+          <button class="icon-button ghost" type="button" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+          </button>
+          <button class="icon-button ghost" type="button" title="Maximize" aria-label="Maximize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12"></rect></svg>
+          </button>
+          <button class="icon-button ghost" type="button" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Circuit inputs">
+          <section class="panel">
+            <h2><span>1.</span> Model Type</h2>
+            <label class="radio-row">
+              <input type="radio" name="modelType" value="mealy" checked>
+              <span>Mealy Model</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="modelType" value="moore">
+              <span>Moore Model</span>
+            </label>
+          </section>
+
+          <section class="panel">
+            <h2><span>2.</span> Flip-Flop Type</h2>
+            <label class="radio-row">
+              <input type="radio" name="flipFlopType" value="jk" checked>
+              <span>JK Flip-Flop</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="flipFlopType" value="t">
+              <span>T Flip-Flop</span>
+            </label>
+          </section>
+
+          <section class="panel state-panel">
+            <div class="panel-heading-row">
+              <h2><span>3.</span> State Table Input</h2>
+              <button class="icon-button small" id="addRowButton" type="button" title="Add row" aria-label="Add row">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+            </div>
+
+            <label class="field-label" for="inputVars">Input Variables</label>
+            <input id="inputVars" class="text-input" type="text" value="X" autocomplete="off">
+
+            <label class="field-label" for="outputVars">Output Variables</label>
+            <input id="outputVars" class="text-input" type="text" value="Z" autocomplete="off">
+
+            <div class="table-heading">State Table</div>
+            <div class="state-table-wrap">
+              <table class="state-table">
+                <thead>
+                  <tr>
+                    <th>Present State</th>
+                    <th id="inputColumnHead">X</th>
+                    <th>Next State</th>
+                    <th id="outputColumnHead">Z</th>
+                  </tr>
+                </thead>
+                <tbody id="stateTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="button-row">
+              <button class="secondary-button" id="clearTableButton" type="button">Clear Table</button>
+              <button class="secondary-button" id="loadExampleButton" type="button">Load Example</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="outputs" aria-label="Generated outputs">
+          <div class="output-tabs" role="tablist" aria-label="Output panels">
+            <button class="tab-button active" id="tabEquations" type="button" role="tab" aria-selected="true" data-target="equations">
+              Output 1: Flip-Flop Input Equations
+            </button>
+            <button class="tab-button" id="tabDiagram" type="button" role="tab" aria-selected="false" data-target="diagram">
+              Output 2: Sequential Circuit Diagram
+            </button>
+          </div>
+
+          <div class="results-grid">
+            <article class="result-panel equations-panel" id="equationsPanel" data-pane="equations">
+              <div class="result-header">
+                <div>
+                  <h2>Flip-Flop Input Equations</h2>
+                  <p id="stateVariableLine">State Variables: Q1&nbsp;&nbsp;Q0</p>
+                  <p id="stateEncodingLine" class="encoding-line">Encoding: A=00, B=01, C=10</p>
+                </div>
+                <span class="status-pill" id="modelPill">Mealy</span>
+              </div>
+
+              <div class="alert hidden" id="errorBanner" role="alert"></div>
+
+              <div class="equation-table-wrap">
+                <table class="equation-table">
+                  <thead>
+                    <tr>
+                      <th>Flip-Flop</th>
+                      <th>Input</th>
+                      <th>Equation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="equationTableBody"></tbody>
+                </table>
+              </div>
+
+              <section class="kmap-card">
+                <div class="kmap-header">
+                  <h3 id="kmapTitle">K-Map</h3>
+                  <select id="kmapSelect" class="compact-select" aria-label="K-map equation"></select>
+                </div>
+                <div id="kmapBody" class="kmap-body"></div>
+                <div class="simplified-line" id="simplifiedLine"></div>
+              </section>
+            </article>
+
+            <article class="result-panel diagram-panel" id="diagramPanel" data-pane="diagram">
+              <div class="diagram-toolbar" aria-label="Diagram controls">
+                <div class="toolbar-group">
+                  <button class="icon-button" id="zoomOutButton" type="button" title="Zoom out" aria-label="Zoom out">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M8 11h6M16.5 16.5L21 21"></path></svg>
+                  </button>
+                  <button class="icon-button" id="zoomInButton" type="button" title="Zoom in" aria-label="Zoom in">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M11 8v6M8 11h6M16.5 16.5L21 21"></path></svg>
+                  </button>
+                </div>
+                <div class="toolbar-group">
+                  <button class="icon-button" id="downloadSvgButton" type="button" title="Download diagram" aria-label="Download diagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="diagram-viewport" id="diagramViewport">
+                <svg class="circuit-svg" id="circuitSvg" viewBox="0 0 760 520" role="img" aria-labelledby="diagramTitle diagramDesc">
+                  <title id="diagramTitle">Sequential circuit diagram</title>
+                  <desc id="diagramDesc">Generated after pressing Generate.</desc>
+                </svg>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="action-bar">
+        <button class="utility-button" id="settingsButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6V20a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 .6-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.22.34.42.67.6 1H20a2 2 0 1 1 0 4h-.1c-.18.33-.38.66-.6 1z"></path></svg>
+          Settings
+        </button>
+        <div class="footer-status" id="footerStatus">Ready</div>
+        <button class="primary-button" id="generateButton" type="button">Generate</button>
+        <button class="utility-button" id="exportReportButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h8M8 9h3"></path></svg>
+          Export Report
+        </button>
+        <button class="utility-button about-button" id="aboutButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+          About
+        </button>
+      </footer>
+    </div>
+
+    <dialog class="modal" id="settingsDialog">
+      <form method="dialog">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="icon-button small" value="close" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="unusedDontCareToggle" checked>
+          <span>Treat unused states as don't-care</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="highlightToggle" checked>
+          <span>Highlight generated signal path</span>
+        </label>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="aboutDialog">
+      <form method="dialog">
+        <div class="modal-header">
+          <h2>About</h2>
+          <button class="icon-button small" value="close" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <p>Sequential circuit designer for state-table driven flip-flop input equations and diagrams.</p>
+      </form>
+    </dialog>
+
+    <script src="app.js?v=20260626-0248" defer></script>
+  </body>
+</html>
